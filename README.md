@@ -1,15 +1,27 @@
-# AeroSense · Live Wokwi cabin monitor
+# AeroSense · Multi-zone aircraft cabin monitoring
 
-[Open the Zeta dashboard](https://aerospace-cabin-environment-monitor-zeta.vercel.app/). The live view follows the authenticated Wokwi ESP32. It starts with the four DHT22 sliders and labels board-generated scenarios as **ESP32 test**. Anyone with the link can watch and download the last one to seven days of sensor readings. The dashboard starts empty when the ESP32 is offline. This educational simulation has illustrative limits and no aircraft control or dispatch authority.
+[Open the live dashboard](https://aerospace-cabin-environment-monitor-zeta.vercel.app/) · [Run the Wokwi simulation](https://wokwi.com/projects/484826973556493313) · [View the presentation (PDF, 15 slides)](./AeroSense.pdf)
 
-## Connect the four-probe board
+A cabin average can hide a hot spot. For example, front and rear readings of 22 °C and 26 °C average to 24 °C, even though the rear exceeds the demo’s 24 °C ground limit. AeroSense shows each zone on a 3D cabin map and compares two rear probes to help distinguish local warming from a drifting sensor.
 
-1. Deploy `review/aerosense-live` with the [Aiven and Redis settings](#aiven-postgresql-and-redis) and a new, simulator-only `AERO_DEVICE_TOKEN`. The device must be able to open the deployed WebSocket without an interactive sign-in. No local server or tunnel is needed for Zeta.
-2. Open the [AeroSense ESP32 template in Wokwi](https://wokwi.com/projects/484807065857441793). It contains [sketch.ino](firmware/sketch.ino), [diagram.json](firmware/diagram.json) and [libraries.txt](firmware/libraries.txt) and points directly to Zeta on port 443 at `/api/aerosense/ws`. This project is public. Anyone can run the board offline. Never save a credential in the template.
-3. For automatic startup, set `websocketToken` in **your private copy only** to the same new device key. Keep it out of Git, public projects and screenshots. For a shared project, leave the field empty and send `v2 YOUR_DEVICE_TOKEN` once per boot via a private Serial Monitor session. Never enter the device key on the dashboard.
-4. Click **Start Simulation**. The board starts in `sensors` mode, joins Wi-Fi, synchronizes time, opens verified TLS and waits for `AUTH_OK`. The first current sample then turns the top-left badge **Connected**. The dashboard opens without a reader token.
-5. Adjust any DHT22 slider. Sampling takes place every two **simulated** seconds. Changes arrive on the next capture plus network delay. A slow Wokwi simulation stretches wall-clock time. Select the corresponding channel to see its gauges. The board's P button updates the flight phase.
-6. Stopping Wokwi stops new transmissions. A normal WebSocket close clears the dashboard immediately. If the simulator vanishes without a close message, the server may see the same interruption as a network drop. An open dashboard can display **Reconnecting** with this run’s last values for up to 30 seconds after an unexpected close. A silent connection expires after 20 seconds without a sample or heartbeat reply.
+## Watch the demo
+
+Open the **live dashboard** above in a browser. You can watch the live feed and download sensor history without signing in, installing software or running a local server.
+
+- **During a live run**, select Front, Mid, Rear A or Rear B to inspect temperature, humidity and dew point. Open **Diagnostics & forecasts** to compare the trend with the measured values.
+- **If the dashboard says “Waiting for the first reading”**, the site has no fresh sample to show. Open **Sensor archive**, choose a period from one to seven days and download available sensor readings as CSV. The archive excludes scripted tests.
+- **For a walkthrough**, see slides 7–11 for the zones, trends and alerts, then slides 12–13 for the dashboard and Wokwi circuit.
+
+## Run the ESP32 simulation
+
+1. Open the **Wokwi simulation** above and click **Start Simulation**. Anyone can try the four DHT22 sliders, OLED and Serial Monitor offline.
+2. To send readings to the hosted dashboard, the presenter enters `v2 YOUR_DEVICE_TOKEN` in the Wokwi Serial Monitor once per boot, replacing the placeholder with the private simulator key. Leave `websocketToken` empty in public copies. Keep the key off screen when presenting.
+3. Wait for `AUTH_OK`. The first fresh sample changes the dashboard badge to **Connected**. The ESP32 sends readings over a secure WebSocket to the hosted app.
+4. Set the Front sensor to **23.5 °C** and **53% humidity**. Select **Front** on the dashboard. The gauges update after the next sample and network delay. The board samples every two simulated seconds.
+5. Press the **green M button** once to start **Heat ramp**. Watch the rear zone warm while the front stays steady. The dashboard labels this scenario **ESP32 test**. Type `sensors` in the Serial Monitor to return to the sliders.
+6. Stop Wokwi to end transmission. A normal close clears the live view immediately. After an unexpected drop, an open dashboard can show **Reconnecting** with this run’s values for up to 30 seconds. A silent connection expires after 20 seconds without a sample or heartbeat reply.
+
+This educational simulation uses illustrative thresholds. It cannot control an aircraft or determine whether a flight can depart.
 
 ## Wokwi controls
 
